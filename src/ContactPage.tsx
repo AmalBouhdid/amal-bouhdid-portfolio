@@ -1,5 +1,5 @@
-import { motion, useScroll, useTransform } from 'motion/react';
-import { Mail, Phone, MapPin, Send, Star } from 'lucide-react';
+import { motion, useScroll, useTransform, AnimatePresence } from 'motion/react';
+import { Mail, Phone, MapPin, Send, Star, Menu, X } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import emailjs from '@emailjs/browser';
@@ -10,6 +10,7 @@ const ContactPage = () => {
   const formCardRef = useRef<HTMLDivElement>(null);
   const [animationComplete, setAnimationComplete] = useState(false);
   const [heroVisible, setHeroVisible] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -47,6 +48,8 @@ const ContactPage = () => {
       }, 500);
     }
   }, [animationComplete]);
+
+  const closeMenu = () => setMobileMenuOpen(false);
 
   const [formData, setFormData] = useState({ 
     name: '', 
@@ -112,16 +115,18 @@ const ContactPage = () => {
       <div className="fixed inset-0 bg-[#070707] z-[-2]" />
       <div className="fixed inset-0 bg-[radial-gradient(circle_at_center,rgba(44,24,16,0.15),transparent_70%)] z-[-1]" />
 
-      {/* Navigation */}
-      <nav className="fixed top-0 left-0 w-full z-50 p-6 md:p-8 flex justify-between items-center bg-gradient-to-b from-black/85 to-transparent backdrop-blur-xs">
+      {/* Responsive Navigation */}
+      <nav className="fixed top-0 left-0 w-full z-50 p-4 md:p-8 flex justify-between items-center bg-gradient-to-b from-black/85 to-transparent backdrop-blur-xs">
         <Link
           to="/"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="font-serif text-xl tracking-wider text-white font-semibold"
+          className="font-serif text-xl tracking-wider text-white font-semibold z-50"
         >
           AMAL <span className="text-[#C5A059] font-sans text-sm font-light tracking-[0.2em] ml-1">BOUHDID</span>
         </Link>
-        <div className="flex gap-5 md:gap-6 font-mono text-[9px] tracking-[0.2em] uppercase text-zinc-400">
+
+        {/* Desktop navigation */}
+        <div className="hidden md:flex gap-5 md:gap-6 font-mono text-[9px] tracking-[0.2em] uppercase text-zinc-400">
           <a href="/#portfolio" className="hover:text-[#C5A059] transition-colors py-1">Works</a>
           <a href="/#about" className="hover:text-[#C5A059] transition-colors py-1">Timeline</a>
           <a href="/#theatre" className="hover:text-[#C5A059] transition-colors py-1">Theatre</a>
@@ -132,6 +137,38 @@ const ContactPage = () => {
             Contact
           </Link>
         </div>
+
+        {/* Mobile menu button */}
+        <button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="md:hidden text-white z-50 focus:outline-none"
+          aria-label="Menu"
+        >
+          {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+
+        {/* Mobile slide‑in menu */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', damping: 20 }}
+              className="fixed top-0 right-0 h-screen w-64 bg-black/95 backdrop-blur-lg z-40 shadow-xl border-l border-white/10"
+            >
+              <div className="flex flex-col items-start gap-6 p-8 pt-24 font-mono text-xs uppercase tracking-wider text-zinc-300">
+                <a href="/#portfolio" onClick={closeMenu} className="hover:text-[#C5A059] transition-colors">Works</a>
+                <a href="/#about" onClick={closeMenu} className="hover:text-[#C5A059] transition-colors">Timeline</a>
+                <a href="/#theatre" onClick={closeMenu} className="hover:text-[#C5A059] transition-colors">Theatre</a>
+                <a href="/#cinema" onClick={closeMenu} className="hover:text-[#C5A059] transition-colors">Cinema</a>
+                <a href="/#festivals" onClick={closeMenu} className="hover:text-[#C5A059] transition-colors">Festivals</a>
+                <a href="/#workshops" onClick={closeMenu} className="hover:text-[#C5A059] transition-colors">Workshops</a>
+                <Link to="/contact" onClick={closeMenu} className="hover:text-[#C5A059] transition-colors">Contact</Link>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </nav>
 
       {/* Hero Section (only when visible) */}
@@ -200,7 +237,6 @@ const ContactPage = () => {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-6">
-              {/* ... form fields unchanged ... */}
               <div>
                 <label className="block text-xs font-mono uppercase tracking-wider text-zinc-500 mb-2">
                   Name <span className="text-[#C5A059]">*</span>

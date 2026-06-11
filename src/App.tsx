@@ -19,7 +19,9 @@ import {
   User,
   Film,
   Award,
-  BookOpen
+  BookOpen,
+  Menu,
+  X
 } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
@@ -176,6 +178,7 @@ const InfiniteScrollGallery = () => {
 function HomePage() {
   const containerRef = useRef(null);
   const [filter, setFilter] = useState<'All' | 'Theater' | 'Cinema' | 'Workshop' | 'Organization'>('All');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   
   const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start start", "end end"] });
   const filteredProjects = PROJECTS.filter(p => filter === 'All' || p.category === filter);
@@ -203,6 +206,9 @@ function HomePage() {
   // Words for the animated heading
   const headingWords = ["Let's", "Create", "Together"];
 
+  // Close mobile menu when a link is clicked
+  const closeMenu = () => setMobileMenuOpen(false);
+
   return (
     <div ref={containerRef} className="relative min-h-screen bg-[#070707] text-zinc-100 font-sans selection:bg-[#C5A059] selection:text-black">
       <div className="fixed inset-0 bg-[#070707] z-[-2]" />
@@ -211,16 +217,18 @@ function HomePage() {
       {/* Fluid particles background */}
       <FluidParticlesBackground particleCount={400} noiseIntensity={0.002} particleSize={{ min: 0.5, max: 1.8 }} />
 
-      {/* Navigation (unchanged) */}
-      <nav className="fixed top-0 left-0 w-full z-50 p-6 md:p-8 flex justify-between items-center bg-gradient-to-b from-black/85 to-transparent backdrop-blur-xs">
+      {/* Responsive Navigation */}
+      <nav className="fixed top-0 left-0 w-full z-50 p-4 md:p-8 flex justify-between items-center bg-gradient-to-b from-black/85 to-transparent backdrop-blur-xs">
         <Link
           to="/"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="font-serif text-xl tracking-wider text-white font-semibold"
+          className="font-serif text-xl tracking-wider text-white font-semibold z-50"
         >
           AMAL <span className="text-[#C5A059] font-sans text-sm font-light tracking-[0.2em] ml-1">BOUHDID</span>
         </Link>
-        <div className="flex gap-5 md:gap-6 font-mono text-[9px] tracking-[0.2em] uppercase text-zinc-400">
+
+        {/* Desktop navigation */}
+        <div className="hidden md:flex gap-5 md:gap-6 font-mono text-[9px] tracking-[0.2em] uppercase text-zinc-400">
           <a href="/#portfolio" className="hover:text-[#C5A059] transition-colors py-1">Works</a>
           <a href="/#about" className="hover:text-[#C5A059] transition-colors py-1">Timeline</a>
           <a href="/#theatre" className="hover:text-[#C5A059] transition-colors py-1">Theatre</a>
@@ -229,6 +237,38 @@ function HomePage() {
           <a href="/#workshops" className="hover:text-[#C5A059] transition-colors py-1">Workshops</a>
           <Link to="/contact" className="hover:text-[#C5A059] transition-colors py-1">Contact</Link>
         </div>
+
+        {/* Mobile menu button */}
+        <button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="md:hidden text-white z-50 focus:outline-none"
+          aria-label="Menu"
+        >
+          {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+
+        {/* Mobile slide‑in menu */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', damping: 20 }}
+              className="fixed top-0 right-0 h-screen w-64 bg-black/95 backdrop-blur-lg z-40 shadow-xl border-l border-white/10"
+            >
+              <div className="flex flex-col items-start gap-6 p-8 pt-24 font-mono text-xs uppercase tracking-wider text-zinc-300">
+                <a href="/#portfolio" onClick={closeMenu} className="hover:text-[#C5A059] transition-colors">Works</a>
+                <a href="/#about" onClick={closeMenu} className="hover:text-[#C5A059] transition-colors">Timeline</a>
+                <a href="/#theatre" onClick={closeMenu} className="hover:text-[#C5A059] transition-colors">Theatre</a>
+                <a href="/#cinema" onClick={closeMenu} className="hover:text-[#C5A059] transition-colors">Cinema</a>
+                <a href="/#festivals" onClick={closeMenu} className="hover:text-[#C5A059] transition-colors">Festivals</a>
+                <a href="/#workshops" onClick={closeMenu} className="hover:text-[#C5A059] transition-colors">Workshops</a>
+                <Link to="/contact" onClick={closeMenu} className="hover:text-[#C5A059] transition-colors">Contact</Link>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </nav>
 
       {/* Hero Section – unchanged */}
